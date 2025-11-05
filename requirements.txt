@@ -4,3 +4,6 @@ google-generativeai
 opencv-python-headless
 numpy
 python-dotenv
+torch
+diffusers
+transformers

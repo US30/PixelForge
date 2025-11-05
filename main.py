@@ -9,6 +9,8 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from dotenv import load_dotenv
+import torch
+from diffusers import DiffusionPipeline
 
 # --- Configuration ---
 
@@ -22,6 +24,15 @@ if not GEMINI_API_KEY:
 
 # Configure the Gemini API (for Tool 1)
 genai.configure(api_key=GEMINI_API_KEY)
+
+# --- Local Diffusion Model --
+# NOTE: You need to download the model files first.
+# For example, you can clone the repository:
+# git lfs install
+# git clone https://huggingface.co/runwayml/stable-diffusion-v1-5
+# Then, update the path below to point to the downloaded model directory.
+LOCAL_MODEL_PATH = "runwayml/stable-diffusion-v1-5"
+LOCAL_MODEL_NAME = "Stable Diffusion v1.5"
 
 # --- FastAPI App Initialization ---
 
@@ -42,12 +53,22 @@ class TextPromptRequest(BaseModel):
     prompt: str
 
 
-# --- API Endpoint 1: Image Generator (No Changes) ---
+# Load the local diffusion model
+# This will be loaded on startup. If you have memory constraints,
+# you might want to load it on demand within the endpoint.
+try:
+    pipe = DiffusionPipeline.from_pretrained(LOCAL_MODEL_PATH, torch_dtype=torch.float16)
+    pipe = pipe.to("cuda" if torch.cuda.is_available() else "cpu")
+except Exception as e:
+    print(f"Could not load local diffusion model: {e}")
+    pipe = None
+
+# --- API Endpoint 1: Image Generator (Gemini) ---
 
 @app.post("/generate-image-gemini")
 async def generate_gemini_image(request: TextPromptRequest):
     """
-    Image Generator.
+    Image Generator using Gemini API.
     """
     try:
         # Use the specific Gemini 2.5 model for image generation
@@ -78,6 +99,34 @@ async def generate_gemini_image(request: TextPromptRequest):
     except Exception as e:
         print(f"Error generating image: {e}")
         raise HTTPException(status_code=500, detail=str(e))
+
+# --- API Endpoint 2: Image Generator (Local) ---
+
+@app.post("/generate-image-local")
+async def generate_local_image(request: TextPromptRequest):
+    """
+    Image Generator using a local diffusion model.
+    """
+    if pipe is None:
+        raise HTTPException(status_code=500, detail="Local diffusion model not loaded.")
+
+    try:
+        image = pipe(request.prompt).images[0]
+        
+        # Convert the image to bytes
+        img_byte_arr = io.BytesIO()
+        image.save(img_byte_arr, format='PNG')
+        img_byte_arr = img_byte_arr.getvalue()
+
+        return StreamingResponse(io.BytesIO(img_byte_arr), media_type="image/png")
+
+    except Exception as e:
+        print(f"Error generating image with local model: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.get("/local-model-name")
+async def get_local_model_name():
+    return {"name": LOCAL_MODEL_NAME}
 
 
 # --- API Endpoint 2: OpenCV Style Filter (Massively Updated) ---

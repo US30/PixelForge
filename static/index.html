@@ -23,6 +23,15 @@
                 <h2><i class="fa-solid fa-lightbulb"></i> AI Image Generator</h2>
                 <p>Create a new image from a text prompt using Google's Gemini API.</p>
                 <form id="gemini-form">
+                    <div class="model-selection">
+                        <label>
+                            <input type="radio" name="model" value="gemini" checked> Gemini API
+                        </label>
+                        <label>
+                            <input type="radio" name="model" value="local"> Local Model
+                        </label>
+                    </div>
+                    <p id="local-model-name" style="display: none;"></p>
                     <label for="gemini-prompt">Enter your prompt:</label>
                     <input type="text" id="gemini-prompt" placeholder="e.g., 'A red panda in a tiny astronaut helmet'" required>
                     <button type="submit">
