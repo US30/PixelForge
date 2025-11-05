@@ -1,0 +1,6 @@
+fastapi
+uvicorn[standard]
+google-generativeai
+opencv-python-headless
+numpy
+python-dotenv

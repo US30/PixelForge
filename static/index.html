@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PixelForge - AI Image Tools</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <main>
+        <h1><i class="fa-solid fa-wand-magic-sparkles"></i> PixelForge</h1>
+
+        <div class="container">
+            
+            <section class="tool-container">
+                <h2><i class="fa-solid fa-lightbulb"></i> AI Image Generator</h2>
+                <p>Create a new image from a text prompt using Google's Gemini API.</p>
+                <form id="gemini-form">
+                    <label for="gemini-prompt">Enter your prompt:</label>
+                    <input type="text" id="gemini-prompt" placeholder="e.g., 'A red panda in a tiny astronaut helmet'" required>
+                    <button type="submit">
+                        <i class="fa-solid fa-magic"></i> Generate Image
+                    </button>
+                </form>
+
+                <div class="loader" id="gemini-loader"></div>
+
+                <div id="gemini-result" class="result-container">
+                    </div>
+            </section>
+
+            <section class="tool-container">
+                <h2><i class="fa-solid fa-palette"></i> OpenCV Filter Studio</h2>
+                <p>Upload an image and apply a classic computer vision filter.</p>
+                <form id="filter-form">
+                    <label for="filter-image">Upload your image:</label>
+                    <input type="file" id="filter-image" accept="image/*" required>
+                    
+                    <label for="filter-type">Choose a filter:</label>
+                    <select id="filter-type">
+                        <optgroup label="Artistic Stylization">
+                            <option value="pencil_sketch">Pencil Sketch</option>
+                            <option value="stylization">Artistic Painting</option>
+                            <option value="detail_enhance">Detail Enhance</option>
+                            <option value="edge_preserving">Edge-Preserving Blur</option>
+                        </optgroup>
+                        <optgroup label="Color & Tone">
+                            <option value="grayscale">Grayscale</option>
+                            <option value="sepia">Sepia Tone</option>
+                            <option value="invert">Invert Colors</option>
+                            <option value="colormap_jet">Heatmap (Jet)</option>
+                            <option value="colormap_hot">Heatmap (Hot)</option>
+                            <option value="colormap_cool">Colorize (Cool)</option>
+                            <option value="colormap_winter">Colorize (Winter)</option>
+                        </optgroup>
+                        <optgroup label="Detail & Texture">
+                            <option value="canny_edges">Canny Edges</option>
+                            <option value="sharpen">Sharpen</option>
+                            <option value="emboss">Emboss</option>
+                            <option value="bilateral_blur">Bilateral Blur (Smooth)</option>
+                            <option value="median_blur">Median Blur (Denoise)</option>
+                            <option value="blur">Standard Blur</option>
+                        </optgroup>
+                    </select>
+                    
+                    <button type="submit">
+                        <i class="fa-solid fa-wand-magic"></i> Apply Filter
+                    </button>
+                </form>
+
+                <div class="loader" id="filter-loader"></div>
+                
+                <div id="filter-result" class="result-container">
+                    </div>
+            </section>
+
+        </div> </main>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
